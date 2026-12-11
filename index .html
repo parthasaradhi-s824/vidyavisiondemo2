@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f7ff">
+  <title>VidyaVision — Learn with clarity</title>
+  <style>
+    /* VidyaVision: responsive, dependency-free UI */
+    :root {
+      --ink: #17233f;
+      --muted: #65718b;
+      --paper: #f4f7ff;
+      --card: #ffffff;
+      --line: #e5eaf5;
+      --blue: #4c67ed;
+      --blue-dark: #354bd0;
+      --mint: #dff8ed;
+      --mint-ink: #18785a;
+      --violet: #eee8ff;
+      --violet-ink: #6744bd;
+      --orange: #fff0dc;
+      --shadow: 0 12px 32px rgba(34, 52, 105, .07);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--paper); color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #9aabff; outline-offset: 3px; }
+    .app { min-height: 100vh; }
+    .topbar {
+      max-width: 1400px; margin: auto; padding: 20px 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 850; font-size: 1.25rem; letter-spacing: -.04em; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
+      color: white; background: linear-gradient(140deg, #667bff, #3d52d9);
+      box-shadow: 0 8px 18px #4c67ed3d; font-size: 1.2rem;
+    }
+    .brand small { display: block; font-size: .7rem; letter-spacing: .02em; font-weight: 600; color: var(--muted); margin-top: -3px; }
+    .top-actions { display: flex; gap: 10px; align-items: center; }
+    .pill, .btn {
+      border: 1px solid var(--line); border-radius: 999px; padding: 10px 15px;
+      background: white; color: var(--ink); font-weight: 700;
+    }
+    .pill { font-size: .9rem; }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: white; }
+    .btn-primary:hover { background: var(--blue-dark); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    main { max-width: 1400px; padding: 8px 28px 40px; margin: auto; }
+    .hero {
+      display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(250px, .6fr);
+      gap: 22px; margin: 10px 0 24px;
+    }
+    .hero-copy {
+      border-radius: 28px; padding: clamp(24px, 4vw, 42px); color: white; overflow: hidden;
+      background: radial-gradient(circle at 88% 18%, #8795ff 0, transparent 25%),
+                  linear-gradient(125deg, #273aab 0%, #4c67ed 65%, #7484fa 100%);
+      position: relative; min-height: 245px;
+    }
+    .eyebrow { font-size: .76rem; letter-spacing: .12em; font-weight: 800; text-transform: uppercase; opacity: .78; }
+    h1 { margin: 12px 0 10px; line-height: 1.1; font-size: clamp(2rem, 4.5vw, 3.25rem); letter-spacing: -.055em; max-width: 620px; }
+    .hero-copy p { margin: 0; color: #e5e9ff; max-width: 520px; }
+    .hero-orbit { position: absolute; width: 160px; height: 160px; right: 7%; bottom: -72px; border: 1px solid #ffffff55; border-radius: 50%; }
+    .hero-orbit::before, .hero-orbit::after { content: ""; position: absolute; border: 1px solid #ffffff55; border-radius: 50%; inset: 20px; }
+    .hero-orbit::after { inset: 42px; background: #ffffff12; }
+    .streak-card { background: var(--card); border: 1px solid var(--line); border-radius: 28px; padding: 25px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow); }
+    .streak-top { display: flex; justify-content: space-between; align-items: center; }
+    .streak-icon { display: grid; place-items: center; width: 46px; height: 46px; background: var(--orange); border-radius: 15px; font-size: 1.4rem; }
+    .streak-number { font-size: 2.3rem; font-weight: 850; letter-spacing: -.06em; margin-top: 14px; }
+    .streak-card p { color: var(--muted); margin: 2px 0 16px; font-size: .9rem; }
+    .progress-track { height: 8px; border-radius: 20px; background: #edf0f9; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #6c7eff, #4bc9a5); border-radius: inherit; transition: width .3s ease; }
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin: 26px 0 14px; }
+    h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.035em; }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+    .stat { padding: 17px 19px; border: 1px solid var(--line); border-radius: 18px; background: white; display: flex; align-items: center; gap: 13px; }
+    .stat-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; background: var(--violet); font-size: 1.15rem; }
+    .stat:nth-child(2) .stat-icon { background: var(--mint); }
+    .stat:nth-child(3) .stat-icon { background: var(--orange); }
+    .stat strong { display: block; font-size: 1.3rem; letter-spacing: -.04em; }
+    .stat span:last-child { color: var(--muted); font-size: .8rem; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(330px, .88fr); gap: 20px; align-items: stretch; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 23px; box-shadow: var(--shadow); min-width: 0; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+    .card-head p { color: var(--muted); margin: 5px 0 0; font-size: .9rem; }
+    .tag { border-radius: 999px; padding: 6px 10px; background: #edf0ff; color: #4358d5; font-size: .74rem; font-weight: 800; white-space: nowrap; }
+    .triangle-stage { background: linear-gradient(135deg, #f4f6ff, #f0fbf8); border: 1px solid #e8edfb; border-radius: 18px; padding: 10px; }
+    #triangleSvg { width: 100%; height: auto; display: block; max-height: 260px; }
+    .slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 17px 0; }
+    .slider-label { display: flex; justify-content: space-between; gap: 8px; font-size: .88rem; font-weight: 750; margin-bottom: 8px; }
+    .slider-label output { color: var(--blue); }
+    input[type="range"] { width: 100%; accent-color: var(--blue); }
+    .formula-box { background: #f8f9ff; border: 1px solid #e8ebfb; border-radius: 16px; padding: 15px; }
+    .formula { font-size: 1.1rem; font-weight: 850; text-align: center; letter-spacing: .02em; }
+    .explanation { color: var(--muted); font-size: .88rem; text-align: center; margin: 5px 0 0; }
+    .timer-card { display: flex; flex-direction: column; }
+    .timer-tabs { display: flex; gap: 7px; background: #f1f3fa; padding: 5px; border-radius: 999px; width: fit-content; margin-bottom: 20px; }
+    .timer-tab { border: 0; padding: 8px 13px; background: transparent; color: var(--muted); border-radius: 999px; font-size: .84rem; font-weight: 800; }
+    .timer-tab.active { color: var(--ink); background: white; box-shadow: 0 2px 8px #17233f12; }
+    .timer-ring { width: min(235px, 70%); aspect-ratio: 1; margin: 0 auto 18px; border-radius: 50%; display: grid; place-items: center; position: relative; background: conic-gradient(var(--blue) var(--timer-progress, 100%), #edf0fb 0); }
+    .timer-ring::before { content: ""; position: absolute; inset: 9px; background: white; border-radius: 50%; }
+    .timer-display { position: relative; text-align: center; }
+    .timer-display strong { display: block; font-size: clamp(2.2rem, 5vw, 3.1rem); line-height: 1.15; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+    .timer-display span { color: var(--muted); font-size: .82rem; }
+    .timer-controls { display: flex; justify-content: center; gap: 9px; flex-wrap: wrap; }
+    .timer-controls .btn { min-width: 90px; }
+    .timer-settings { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; color: var(--muted); font-size: .86rem; }
+    .minutes-input { width: 68px; border: 1px solid var(--line); border-radius: 10px; padding: 7px; text-align: center; color: var(--ink); background: white; }
+    .focus-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 15px; background: #f7f8fd; border: 1px solid var(--line); border-radius: 15px; margin-top: auto; }
+    .focus-toggle strong { display: block; font-size: .9rem; }
+    .focus-toggle small { display: block; color: var(--muted); font-size: .78rem; }
+    .switch { width: 48px; height: 28px; border: 0; border-radius: 99px; background: #cdd4e6; padding: 3px; transition: background .2s; flex-shrink: 0; }
+    .switch::after { content: ""; display: block; width: 22px; height: 22px; border-radius: 50%; background: white; transition: transform .2s; box-shadow: 0 1px 4px #0002; }
+    .switch[aria-checked="true"] { background: var(--blue); }
+    .switch[aria-checked="true"]::after { transform: translateX(20px); }
+    .bottom-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); gap: 20px; margin-top: 20px; }
+    .activity-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .activity {
+      border: 1px solid var(--line); background: white; border-radius: 16px; padding: 15px;
+      display: flex; align-items: center; gap: 12px; text-align: left; color: var(--ink); width: 100%;
+    }
+    .activity:hover { border-color: #b8c3ff; transform: translateY(-1px); }
+    .activity.done { background: #f4fcf8; border-color: #a9e8cf; }
+    .activity-emoji { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; background: var(--violet); font-size: 1.2rem; flex-shrink: 0; }
+    .activity:nth-child(2) .activity-emoji { background: var(--mint); }
+    .activity:nth-child(3) .activity-emoji { background: var(--orange); }
+    .activity strong { display: block; font-size: .9rem; }
+    .activity small { display: block; font-size: .77rem; color: var(--muted); margin-top: 2px; }
+    .checkmark { margin-left: auto; color: #1c9b70; font-weight: 900; }
+    .note { color: var(--muted); font-size: .83rem; margin: 15px 0 0; }
+    .wellness-card { background: linear-gradient(145deg, #fff, #f7f4ff); }
+    .wellness-tip { display: flex; gap: 12px; align-items: flex-start; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .wellness-tip:last-child { border-bottom: 0; }
+    .tip-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: white; border: 1px solid var(--line); flex-shrink: 0; }
+    .wellness-tip strong { display: block; font-size: .9rem; }
+    .wellness-tip p { color: var(--muted); font-size: .82rem; margin: 3px 0 0; }
+    footer { text-align: center; padding: 30px 15px; color: var(--muted); font-size: .8rem; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 20px); background: #17233f; color: white; padding: 11px 17px; border-radius: 12px; opacity: 0; pointer-events: none; transition: .25s; z-index: 10; box-shadow: var(--shadow); font-size: .9rem; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    /* Focus mode intentionally hides optional dashboard content. */
+    body.focus-mode .hero, body.focus-mode .stats, body.focus-mode .bottom-grid,
+    body.focus-mode .section-heading, body.focus-mode .concept-card { display: none; }
+    body.focus-mode main { max-width: 760px; padding-top: 25px; }
+    body.focus-mode .workspace { grid-template-columns: 1fr; }
+    body.focus-mode .timer-card { min-height: 70vh; justify-content: center; }
+    body.focus-mode .timer-ring { width: min(300px, 65vw); }
+    body.focus-mode .topbar { max-width: 760px; }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .streak-card { min-height: 190px; }
+      .workspace, .bottom-grid { grid-template-columns: 1fr; }
+      .timer-card { min-height: 520px; }
+      body.focus-mode .timer-card { min-height: 75vh; }
+    }
+    @media (max-width: 600px) {
+      .topbar { padding: 15px 16px; align-items: flex-start; }
+      .brand { font-size: 1.05rem; gap: 9px; }
+      .brand-mark { width: 38px; height: 38px; }
+      .top-actions { gap: 6px; }
+      .pill, .btn { padding: 9px 11px; font-size: .82rem; }
+      main { padding: 5px 15px 25px; }
+      .hero-copy { min-height: 235px; padding: 25px; }
+      .hero-orbit { right: -15px; }
+      .stats { gap: 8px; }
+      .stat { padding: 12px 9px; gap: 8px; align-items: flex-start; flex-direction: column; }
+      .stat-icon { width: 34px; height: 34px; border-radius: 11px; }
+      .stat strong { font-size: 1.15rem; }
+      .stat span:last-child { font-size: .72rem; }
+      .card { padding: 17px; }
+      .slider-grid { gap: 12px; }
+      .activity-list { grid-template-columns: 1fr; }
+      .timer-controls .btn { min-width: 82px; }
+      .timer-card { min-height: 560px; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+      body.focus-mode .topbar { padding: 15px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand" aria-label="VidyaVision home">
+      <div class="brand-mark" aria-hidden="true">V<span style="font-size:.65em">✦</span></div>
+      <div>VidyaVision<small data-i18n="tagline">Learn with clarity</small></div>
+    </div>
+    <div class="top-actions">
+      <button class="pill" id="languageToggle" type="button" aria-label="Switch language">മലയാളം</button>
+      <button class="btn" id="focusTopButton" type="button" data-i18n="focusMode">Focus mode</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow" data-i18n="learningSpace">YOUR LEARNING SPACE</div>
+        <h1 data-i18n="heroTitle">Small steps.<br>Bright futures.</h1>
+        <p data-i18n="heroText">Explore ideas, build healthy study habits, and make every learning session count.</p>
+        <div class="hero-orbit" aria-hidden="true"></div>
+      </div>
+      <aside class="streak-card">
+        <div class="streak-top">
+          <div><div class="eyebrow" style="color:var(--muted)" data-i18n="yourJourney">YOUR JOURNEY</div><div class="streak-number"><span id="activitiesDone">0</span><span style="font-size:1rem;color:var(--muted)"> / 4</span></div></div>
+          <div class="streak-icon" aria-hidden="true">🌱</div>
+        </div>
+        <p data-i18n="journeyCaption">Learning activities completed</p>
+        <div class="progress-track" aria-label="Activity completion"><div class="progress-fill" id="activityProgress"></div></div>
+      </aside>
+    </section>
+
+    <section class="stats" aria-label="Learning statistics">
+      <div class="stat"><div class="stat-icon" aria-hidden="true">⏱️</div><div><strong><span id="totalMinutes">0</span> <span data-i18n="min">min</span></strong><span data-i18n="focusedTotal">Total focused time</span></div></div>
+      <div class="stat"><div class="stat-icon" aria-hidden="true">✓</div><div><strong id="sessionCount">0</strong><span data-i18n="sessionsDone">Focus sessions completed</span></div></div>
+      <div class="stat"><div class="stat-icon" aria-hidden="true">📘</div><div><strong id="activityCount">0 / 4</strong><span data-i18n="conceptsExplored">Activities completed</span></div></div>
+    </section>
+
+    <div class="section-heading">
+      <div><h2 data-i18n="workspaceTitle">Your learning workspace</h2><p data-i18n="workspaceSubtitle">Explore a concept, then give your mind a focused moment.</p></div>
+    </div>
+
+    <section class="workspace">
+      <!-- Interactive math simulator -->
+      <article class="card concept-card">
+        <div class="card-head">
+          <div><h2 data-i18n="simTitle">Pythagoras explorer</h2><p data-i18n="simSubtitle">Change the sides and see how they relate.</p></div>
+          <span class="tag" data-i18n="mathTag">MATH LAB</span>
+        </div>
+        <div class="triangle-stage">
+          <svg id="triangleSvg" viewBox="0 0 440 260" role="img" aria-labelledby="triangleTitle triangleDesc">
+            <title id="triangleTitle">Interactive right triangle</title>
+            <desc id="triangleDesc">A right triangle with adjustable base and height. The hypotenuse is calculated automatically.</desc>
+            <path id="triangleShape" d="" fill="#dfe6ff" stroke="#4c67ed" stroke-width="3" stroke-linejoin="round"></path>
+            <path id="rightAngle" d="" fill="none" stroke="#4c67ed" stroke-width="2"></path>
+            <text id="baseLabel" x="0" y="0" fill="#354bd0" font-size="14" font-weight="800" text-anchor="middle"></text>
+            <text id="heightLabel" x="0" y="0" fill="#18785a" font-size="14" font-weight="800" text-anchor="middle"></text>
+            <text id="hypLabel" x="0" y="0" fill="#6744bd" font-size="14" font-weight="800" text-anchor="middle"></text>
+          </svg>
+        </div>
+        <div class="slider-grid">
+          <label><div class="slider-label"><span data-i18n="baseSide">Base (a)</span><output id="baseValue">3</output></div><input id="baseSlider" type="range" min="1" max="10" value="3" step="1"></label>
+          <label><div class="slider-label"><span data-i18n="heightSide">Height (b)</span><output id="heightValue">4</output></div><input id="heightSlider" type="range" min="1" max="10" value="4" step="1"></label>
+        </div>
+        <div class="formula-box">
+          <div class="formula" id="formulaText">3² + 4² = 5²</div>
+          <p class="explanation" id="simExplanation">9 + 16 = 25. The hypotenuse is 5 units.</p>
+        </div>
+      </article>
+
+      <!-- Study timer with configurable durations and distraction-free mode -->
+      <article class="card timer-card">
+        <div class="card-head">
+          <div><h2 data-i18n="timerTitle">Focus garden</h2><p data-i18n="timerSubtitle">One thing at a time. You’ve got this.</p></div>
+          <span class="tag" id="timerStatus" data-i18n="ready">READY</span>
+        </div>
+        <div class="timer-tabs" role="tablist" aria-label="Timer type">
+          <button class="timer-tab active" id="studyTab" role="tab" aria-selected="true" type="button" data-i18n="study">Study</button>
+          <button class="timer-tab" id="breakTab" role="tab" aria-selected="false" type="button" data-i18n="break">Break</button>
+        </div>
+        <div class="timer-ring" id="timerRing" style="--timer-progress:100%">
+          <div class="timer-display"><strong id="timerDisplay">25:00</strong><span id="timerCaption" data-i18n="readyToFocus">Ready to focus</span></div>
+        </div>
+        <div class="timer-controls">
+          <button class="btn btn-primary" id="startPause" type="button" data-i18n="start">Start</button>
+          <button class="btn" id="resetTimer" type="button" data-i18n="reset">Reset</button>
+        </div>
+        <div class="timer-settings">
+          <label for="studyMinutes" data-i18n="studyLength">Study</label>
+          <input class="minutes-input" id="studyMinutes" type="number" min="1" max="180" value="25" aria-label="Study duration in minutes">
+          <span data-i18n="minutes">min</span>
+          <label for="breakMinutes" data-i18n="breakLength">Break</label>
+          <input class="minutes-input" id="breakMinutes" type="number" min="1" max="60" value="5" aria-label="Break duration in minutes">
+          <span data-i18n="minutes2">min</span>
+        </div>
+        <div class="focus-toggle" style="margin-top:22px">
+          <div><strong data-i18n="distractionFree">Distraction-Free Mode</strong><small data-i18n="distractionDesc">Hide extras and focus on your timer.</small></div>
+          <button class="switch" id="focusSwitch" type="button" role="switch" aria-checked="false" aria-label="Toggle distraction-free mode"></button>
+        </div>
+      </article>
+    </section>
+
+    <section class="bottom-grid">
+      <article class="card">
+        <div class="card-head">
+          <div><h2 data-i18n="activitiesTitle">Learning activities</h2><p data-i18n="activitiesSubtitle">Mark each activity complete as you go.</p></div>
+          <span class="tag" data-i18n="savedLocally">SAVED LOCALLY</span>
+        </div>
+        <div class="activity-list" id="activityList">
+          <button class="activity" data-activity="triangle" type="button"><span class="activity-emoji">📐</span><span><strong data-i18n="activityTriangle">Explore a triangle</strong><small data-i18n="activityTriangleDesc">Try different side lengths</small></span><span class="checkmark" aria-hidden="true"></span></button>
+          <button class="activity" data-activity="formula" type="button"><span class="activity-emoji">🧠</span><span><strong data-i18n="activityFormula">Understand the rule</strong><small data-i18n="activityFormulaDesc">Read the Pythagoras explanation</small></span><span class="checkmark" aria-hidden="true"></span></button>
+          <button class="activity" data-activity="focus" type="button"><span class="activity-emoji">🎯</span><span><strong data-i18n="activityFocus">Start a focus session</strong><small data-i18n="activityFocusDesc">Complete one study timer</small></span><span class="checkmark" aria-hidden="true"></span></button>
+          <button class="activity" data-activity="wellness" type="button"><span class="activity-emoji">🌿</span><span><strong data-i18n="activityWellness">Check in with yourself</strong><small data-i18n="activityWellnessDesc">Read a digital wellness tip</small></span><span class="checkmark" aria-hidden="true"></span></button>
+        </div>
+        <p class="note" data-i18n="localNote">Your progress stays on this device in this browser. Clearing browser data may remove it.</p>
+      </article>
+
+      <aside class="card wellness-card">
+        <div class="card-head">
+          <div><h2 data-i18n="wellnessTitle">A little digital wellness</h2><p data-i18n="wellnessSubtitle">Healthy habits help learning stick.</p></div>
+          <span class="tag">🌼</span>
+        </div>
+        <div class="wellness-tip"><span class="tip-icon">💧</span><div><strong data-i18n="tipWater">Hydrate and reset</strong><p data-i18n="tipWaterDesc">During breaks, drink some water and relax your shoulders.</p></div></div>
+        <div class="wellness-tip"><span class="tip-icon">👀</span><div><strong data-i18n="tipEyes">Rest your eyes</strong><p data-i18n="tipEyesDesc">Look at something far away for a little while between study blocks.</p></div></div>
+        <div class="wellness-tip"><span class="tip-icon">🪴</span><div><strong data-i18n="tipKind">Be kind to yourself</strong><p data-i18n="tipKindDesc">Progress matters more than perfection. Short, steady sessions count.</p></div></div>
+      </aside>
+    </section>
+  </main>
+  <footer data-i18n="footer">VidyaVision · Learn at your pace · Your progress is stored locally</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  // All user progress is kept locally. No network requests are made.
+  const STORAGE_KEY = "vidyavision.progress.v1";
+  const defaults = {
+    completed: [],
+    totalFocusSeconds: 0,
+    sessions: 0,
+    language: "en"
+  };
+  let progress = loadProgress();
+  let language = progress.language === "ml" ? "ml" : "en";
+
+  function loadProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      return {
+        ...defaults,
+        ...saved,
+        completed: Array.isArray(saved.completed) ? saved.completed : []
+      };
+    } catch (error) {
+      return { ...defaults, completed: [] };
+    }
+  }
+  function saveProgress() {
+    try {
+      progress.language = language;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch (error) {
+      showToast(t("storageError"));
+    }
+    renderProgress();
+  }
+
+  const translations = {
+    en: {
+      tagline:"Learn with clarity", focusMode:"Focus mode", exitFocus:"Exit focus", learningSpace:"YOUR LEARNING SPACE",
+      heroTitle:"Small steps.<br>Bright futures.", heroText:"Explore ideas, build healthy study habits, and make every learning session count.",
+      yourJourney:"YOUR JOURNEY", journeyCaption:"Learning activities completed", min:"min", focusedTotal:"Total focused time",
+      sessionsDone:"Focus sessions completed", conceptsExplored:"Activities completed", workspaceTitle:"Your learning workspace",
+      workspaceSubtitle:"Explore a concept, then give your mind a focused moment.", simTitle:"Pythagoras explorer",
+      simSubtitle:"Change the sides and see how they relate.", mathTag:"MATH LAB", baseSide:"Base (a)", heightSide:"Height (b)",
+      timerTitle:"Focus garden", timerSubtitle:"One thing at a time. You’ve got this.", ready:"READY", study:"Study", break:"Break",
+      readyToFocus:"Ready to focus", start:"Start", pause:"Pause", reset:"Reset", studyLength:"Study", breakLength:"Break",
+      minutes:"min", minutes2:"min", distractionFree:"Distraction-Free Mode", distractionDesc:"Hide extras and focus on your timer.",
+      activitiesTitle:"Learning activities", activitiesSubtitle:"Mark each activity complete as you go.", savedLocally:"SAVED LOCALLY",
+      activityTriangle:"Explore a triangle", activityTriangleDesc:"Try different side lengths", activityFormula:"Understand the rule",
+      activityFormulaDesc:"Read the Pythagoras explanation", activityFocus:"Start a focus session", activityFocusDesc:"Complete one study timer",
+      activityWellness:"Check in with yourself", activityWellnessDesc:"Read a digital wellness tip",
+      localNote:"Your progress stays on this device in this browser. Clearing browser data may remove it.",
+      wellnessTitle:"A little digital wellness", wellnessSubtitle:"Healthy habits help learning stick.", tipWater:"Hydrate and reset",
+      tipWaterDesc:"During breaks, drink some water and relax your shoulders.", tipEyes:"Rest your eyes",
+      tipEyesDesc:"Look at something far away for a little while between study blocks.", tipKind:"Be kind to yourself",
+      tipKindDesc:"Progress matters more than perfection. Short, steady sessions count.",
+      footer:"VidyaVision · Learn at your pace · Your progress is stored locally",
+      readyCaption:"Ready to focus", runningCaption:"Stay with this moment", breakCaption:"Time to recharge",
+      completedCaption:"Session complete!", started:"Timer started. You can do this!", paused:"Timer paused.",
+      studyDone:"Study session complete! Take a well-earned break.", breakDone:"Break complete. Ready for another round?",
+      activityDone:"Activity marked complete.", activityUndone:"Activity marked incomplete.", wellnessToast:"You deserve a mindful pause.",
+      storageError:"Progress could not be saved in this browser.", equation:"The hypotenuse is the longest side, opposite the right angle."
+    },
+    ml: {
+      tagline:"വ്യക്തതയോടെ പഠിക്കാം", focusMode:"ഫോക്കസ് മോഡ്", exitFocus:"ഫോക്കസ് അവസാനിപ്പിക്കുക", learningSpace:"നിങ്ങളുടെ പഠന ഇടം",
+      heroTitle:"ചെറിയ ചുവടുകൾ.<br>വലിയ സ്വപ്നങ്ങൾ.", heroText:"പുതിയ ആശയങ്ങൾ കണ്ടെത്തൂ, നല്ല പഠനശീലങ്ങൾ വളർത്തൂ, ഓരോ പഠനസമയവും പ്രയോജനകരമാക്കൂ.",
+      yourJourney:"നിങ്ങളുടെ പഠനയാത്ര", journeyCaption:"പൂർത്തിയാക്കിയ പഠന പ്രവർത്തനങ്ങൾ", min:"മിനിറ്റ്", focusedTotal:"ആകെ ശ്രദ്ധാപൂർവമായ സമയം",
+      sessionsDone:"പൂർത്തിയാക്കിയ ഫോക്കസ് സെഷനുകൾ", conceptsExplored:"പൂർത്തിയാക്കിയ പ്രവർത്തനങ്ങൾ", workspaceTitle:"നിങ്ങളുടെ പഠന ഇടം",
+      workspaceSubtitle:"ഒരു ആശയം പഠിക്കൂ, തുടർന്ന് ശ്രദ്ധയോടെ സമയം ചെലവഴിക്കൂ.", simTitle:"പൈതഗോറസ് പരീക്ഷണം",
+      simSubtitle:"വശങ്ങളുടെ നീളം മാറ്റി അവയുടെ ബന്ധം കാണൂ.", mathTag:"ഗണിതശാല", baseSide:"അടിവശം (a)", heightSide:"ഉയരം (b)",
+      timerTitle:"ശ്രദ്ധയുടെ പൂന്തോട്ടം", timerSubtitle:"ഒരു സമയം ഒരു കാര്യം. നിങ്ങൾക്ക് കഴിയും.", ready:"തയ്യാർ", study:"പഠനം", break:"വിശ്രമം",
+      readyToFocus:"ശ്രദ്ധിക്കാൻ തയ്യാറാകൂ", start:"തുടങ്ങുക", pause:"നിർത്തിവയ്ക്കുക", reset:"പുനഃക്രമീകരിക്കുക", studyLength:"പഠനം",
+      breakLength:"വിശ്രമം", minutes:"മിനിറ്റ്", minutes2:"മിനിറ്റ്", distractionFree:"ശ്രദ്ധാകേന്ദ്രിത മോഡ്",
+      distractionDesc:"മറ്റ് ഭാഗങ്ങൾ മറച്ച് ടൈമറിൽ ശ്രദ്ധിക്കൂ.", activitiesTitle:"പഠന പ്രവർത്തനങ്ങൾ",
+      activitiesSubtitle:"ഓരോ പ്രവർത്തനവും പൂർത്തിയാകുമ്പോൾ അടയാളപ്പെടുത്തൂ.", savedLocally:"ഉപകരണത്തിൽ സൂക്ഷിക്കുന്നു",
+      activityTriangle:"ത്രികോണം പഠിക്കൂ", activityTriangleDesc:"വ്യത്യസ്ത വശനീളങ്ങൾ പരീക്ഷിക്കൂ", activityFormula:"നിയമം മനസ്സിലാക്കൂ",
+      activityFormulaDesc:"പൈതഗോറസ് വിശദീകരണം വായിക്കൂ", activityFocus:"ഫോക്കസ് സെഷൻ തുടങ്ങൂ", activityFocusDesc:"ഒരു പഠന ടൈമർ പൂർത്തിയാക്കൂ",
+      activityWellness:"സ്വയം ശ്രദ്ധിക്കൂ", activityWellnessDesc:"ഡിജിറ്റൽ ക്ഷേമ നിർദേശം വായിക്കൂ",
+      localNote:"നിങ്ങളുടെ പുരോഗതി ഈ ബ്രൗസറിൽ ഈ ഉപകരണത്തിൽ സൂക്ഷിക്കുന്നു. ബ്രൗസർ ഡാറ്റ മായ്ച്ചാൽ ഇത് നഷ്ടപ്പെടാം.",
+      wellnessTitle:"ഡിജിറ്റൽ ക്ഷേമം", wellnessSubtitle:"നല്ല ശീലങ്ങൾ പഠനം എളുപ്പമാക്കുന്നു.", tipWater:"വെള്ളം കുടിച്ച് ഉന്മേഷം നേടൂ",
+      tipWaterDesc:"വിശ്രമവേളയിൽ വെള്ളം കുടിച്ച് തോളുകൾ അയവുവരുത്തൂ.", tipEyes:"കണ്ണുകൾക്ക് വിശ്രമം നൽകൂ",
+      tipEyesDesc:"പഠന ഇടവേളയിൽ കുറച്ചുനേരം ദൂരെയുള്ള വസ്തുവിലേക്ക് നോക്കൂ.", tipKind:"സ്വയം കരുതലോടെ കാണൂ",
+      tipKindDesc:"പൂർണതയേക്കാൾ പുരോഗതിയാണ് പ്രധാനം. ചെറിയ സ്ഥിരമായ ശ്രമങ്ങളും വിലപ്പെട്ടതാണ്.",
+      footer:"വിദ്യാവിഷൻ · നിങ്ങളുടെ വേഗത്തിൽ പഠിക്കൂ · പുരോഗതി ഉപകരണത്തിൽ സൂക്ഷിക്കുന്നു",
+      readyCaption:"ശ്രദ്ധിക്കാൻ തയ്യാറാകൂ", runningCaption:"ഈ നിമിഷത്തിൽ ശ്രദ്ധിക്കൂ", breakCaption:"ഉന്മേഷം വീണ്ടെടുക്കാം",
+      completedCaption:"സെഷൻ പൂർത്തിയായി!", started:"ടൈമർ തുടങ്ങി. നിങ്ങൾക്ക് കഴിയും!", paused:"ടൈമർ താൽക്കാലികമായി നിർത്തി.",
+      studyDone:"പഠന സെഷൻ പൂർത്തിയായി! ഇനി അർഹമായ വിശ്രമം.", breakDone:"വിശ്രമം പൂർത്തിയായി. അടുത്ത സെഷന് തയ്യാറാണോ?",
+      activityDone:"പ്രവർത്തനം പൂർത്തിയായതായി അടയാളപ്പെടുത്തി.", activityUndone:"പൂർത്തിയാക്കിയതായി അടയാളപ്പെടുത്തിയത് മാറ്റി.",
+      wellnessToast:"മനസ്സോടെ ഒരു ചെറിയ ഇടവേള എടുക്കൂ.", storageError:"ഈ ബ്രൗസറിൽ പുരോഗതി സൂക്ഷിക്കാനായില്ല.",
+      equation:"കർണമാണ് ഏറ്റവും നീളമുള്ള വശം; അത് മട്ടകോണിന് എതിർവശത്താണ്."
+    }
+  };
+  const t = key => translations[language][key] || translations.en[key] || key;
+
+  function applyLanguage() {
+    document.documentElement.lang = language === "ml" ? "ml" : "en";
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const key = el.dataset.i18n;
+      if (translations[language][key]) el.innerHTML = translations[language][key];
+    });
+    document.getElementById("languageToggle").textContent = language === "en" ? "മലയാളം" : "English";
+    document.getElementById("focusTopButton").textContent = document.body.classList.contains("focus-mode") ? t("exitFocus") : t("focusMode");
+    updateTimerLabels();
+    updateTriangle();
+    renderProgress();
+    document.getElementById("startPause").textContent = running ? t("pause") : t("start");
+  }
+
+  // Triangle dimensions are scaled to fit the SVG while keeping a true right angle.
+  const baseSlider = document.getElementById("baseSlider");
+  const heightSlider = document.getElementById("heightSlider");
+  function updateTriangle() {
+    const a = Number(baseSlider.value), b = Number(heightSlider.value);
+    const c = Math.sqrt(a * a + b * b);
+    document.getElementById("baseValue").textContent = a;
+    document.getElementById("heightValue").textContent = b;
+    const scale = Math.min(29, 310 / (a + 1), 174 / (b + 1));
+    const x0 = 38, y0 = 218, x1 = x0 + a * scale, y1 = y0 - b * scale;
+    document.getElementById("triangleShape").setAttribute("d", `M ${x0} ${y0} L ${x1} ${y0} L ${x1} ${y1} Z`);
+    document.getElementById("rightAngle").setAttribute("d", `M ${x1 - 14} ${y0} L ${x1 - 14} ${y0 - 14} L ${x1} ${y0 - 14}`);
+    const baseLabel = document.getElementById("baseLabel");
+    baseLabel.setAttribute("x", (x0 + x1) / 2); baseLabel.setAttribute("y", y0 + 24); baseLabel.textContent = `a = ${a}`;
+    const heightLabel = document.getElementById("heightLabel");
+    heightLabel.setAttribute("x", x1 + 28); heightLabel.setAttribute("y", (y0 + y1) / 2); heightLabel.setAttribute("transform", `rotate(-90 ${x1 + 28} ${(y0 + y1) / 2})`); heightLabel.textContent = `b = ${b}`;
+    const hypLabel = document.getElementById("hypLabel");
+    hypLabel.setAttribute("x", (x0 + x1) / 2 + (x1 - x0) * .12); hypLabel.setAttribute("y", (y0 + y1) / 2 - 10);
+    hypLabel.setAttribute("transform", `rotate(${-Math.atan2(b, a) * 180 / Math.PI} ${(x0 + x1) / 2 + (x1 - x0) * .12} ${(y0 + y1) / 2 - 10)`);
+    hypLabel.textContent = `c = ${Number.isInteger(c) ? c : c.toFixed(2)}`;
+    document.getElementById("formulaText").textContent = `${a}² + ${b}² = ${Number.isInteger(c) ? c : c.toFixed(2)}²`;
+    const explanation = language === "ml"
+      ? `${a*a} + ${b*b} = ${(c*c).toFixed(0)}. ${t("equation")}`
+      : `${a*a} + ${b*b} = ${(c*c).toFixed(0)}. The hypotenuse is ${c.toFixed(2)} units.`;
+    document.getElementById("simExplanation").textContent = explanation;
+  }
+  baseSlider.addEventListener("input", updateTriangle);
+  heightSlider.addEventListener("input", updateTriangle);
+  baseSlider.addEventListener("change", () => markActivity("triangle", true, false));
+  heightSlider.addEventListener("change", () => markActivity("triangle", true, false));
+  document.getElementById("formulaText").addEventListener("click", () => markActivity("formula", true));
+
+  // Timer uses a timestamp-based countdown so it remains accurate if a tab is delayed.
+  let mode = "study";
+  let remainingSeconds = 25 * 60;
+  let totalSeconds = remainingSeconds;
+  let running = false;
+  let endAt = null;
+  let tickHandle = null;
+  const display = document.getElementById("timerDisplay");
+  const ring = document.getElementById("timerRing");
+  const startPause = document.getElementById("startPause");
+  const studyMinutes = document.getElementById("studyMinutes");
+  const breakMinutes = document.getElementById("breakMinutes");
+
+  function selectedDuration() {
+    const raw = Number(mode === "study" ? studyMinutes.value : breakMinutes.value);
+    const max = mode === "study" ? 180 : 60;
+    return Math.max(1, Math.min(max, Number.isFinite(raw) ? raw : (mode === "study" ? 25 : 5))) * 60;
+  }
+  function formatTime(seconds) {
+    const mins = Math.floor(seconds / 60), secs = seconds % 60;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+  function updateTimerLabels() {
+    document.getElementById("timerCaption").textContent = running ? t("runningCaption") : (remainingSeconds === 0 ? t("completedCaption") : (mode === "break" ? t("breakCaption") : t("readyCaption")));
+    document.getElementById("timerStatus").textContent = running ? (language === "ml" ? "നടക്കുന്നു" : "RUNNING") : (remainingSeconds === 0 ? (language === "ml" ? "പൂർത്തിയായി" : "DONE") : t("ready"));
+  }
+  function renderTimer() {
+    display.textContent = formatTime(remainingSeconds);
+    const percent = totalSeconds ? (remainingSeconds / totalSeconds) * 100 : 0;
+    ring.style.setProperty("--timer-progress", `${percent}%`);
+    startPause.textContent = running ? t("pause") : t("start");
+    updateTimerLabels();
+  }
+  function stopTick() {
+    if (tickHandle !== null) clearInterval(tickHandle);
+    tickHandle = null;
+  }
+  function completeTimer() {
+    running = false; endAt = null; stopTick(); remainingSeconds = 0;
+    if (mode === "study") {
+      progress.sessions += 1;
+      markActivity("focus", true, false);
+      saveProgress();
+      showToast(t("studyDone"));
+    } else {
+      showToast(t("breakDone"));
+    }
+    renderTimer();
+  }
+  function tick() {
+    if (!running || endAt === null) return;
+    remainingSeconds = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+    if (remainingSeconds <= 0) completeTimer();
+    else renderTimer();
+  }
+  function start() {
+    if (remainingSeconds <= 0) {
+      remainingSeconds = selectedDuration(); totalSeconds = remainingSeconds;
+    }
+    running = true; endAt = Date.now() + remainingSeconds * 1000;
+    stopTick(); tickHandle = setInterval(tick, 250);
+    showToast(t("started")); renderTimer();
+  }
+  function pause() {
+    if (!running) return;
+    tick(); running = false; endAt = null; stopTick(); renderTimer(); showToast(t("paused"));
+  }
+  function reset() {
+    running = false; endAt = null; stopTick(); remainingSeconds = selectedDuration(); totalSeconds = remainingSeconds; renderTimer();
+  }
+  function setMode(nextMode) {
+    if (mode === nextMode) return;
+    running = false; endAt = null; stopTick(); mode = nextMode;
+    document.getElementById("studyTab").classList.toggle("active", mode === "study");
+    document.getElementById("breakTab").classList.toggle("active", mode === "break");
+    document.getElementById("studyTab").setAttribute("aria-selected", String(mode === "study"));
+    document.getElementById("breakTab").setAttribute("aria-selected", String(mode === "break"));
+    remainingSeconds = selectedDuration(); totalSeconds = remainingSeconds; renderTimer();
+  }
+  startPause.addEventListener("click", () => running ? pause() : start());
+  document.getElementById("resetTimer").addEventListener("click", reset);
+  document.getElementById("studyTab").addEventListener("click", () => setMode("study"));
+  document.getElementById("breakTab").addEventListener("click", () => setMode("break"));
+  [studyMinutes, breakMinutes].forEach(input => {
+    input.addEventListener("change", () => {
+      const max = input === studyMinutes ? 180 : 60;
+      input.value = Math.max(1, Math.min(max, Number(input.value) || 1));
+      if ((mode === "study" && input === studyMinutes) || (mode === "break" && input === breakMinutes)) reset();
+    });
+  });
+
+  // Activity completion is stored by a stable key so it survives reloads.
+  function markActivity(key, done, notify = true) {
+    const set = new Set(progress.completed);
+    if (done) set.add(key); else set.delete(key);
+    progress.completed = [...set];
+    saveProgress();
+    renderActivities();
+    if (notify) showToast(t(done ? "activityDone" : "activityUndone"));
+  }
+  function renderActivities() {
+    document.querySelectorAll("[data-activity]").forEach(button => {
+      const done = progress.completed.includes(button.dataset.activity);
+      button.classList.toggle("done", done);
+      button.setAttribute("aria-pressed", String(done));
+      button.querySelector(".checkmark").textContent = done ? "✓" : "";
+    });
+  }
+  document.querySelectorAll("[data-activity]").forEach(button => {
+    button.addEventListener("click", () => {
+      const key = button.dataset.activity;
+      const done = !progress.completed.includes(key);
+      markActivity(key, done);
+      if (key === "wellness" && done) showToast(t("wellnessToast"));
+    });
+  });
+  function renderProgress() {
+    const count = progress.completed.length;
+    document.getElementById("activitiesDone").textContent = count;
+    document.getElementById("activityProgress").style.width = `${count / 4 * 100}%`;
+    document.getElementById("activityCount").textContent = `${count} / 4`;
+    document.getElementById("totalMinutes").textContent = Math.floor(progress.totalFocusSeconds / 60);
+    document.getElementById("sessionCount").textContent = progress.sessions;
+  }
+
+  // Focus mode can be toggled from either the header or the switch.
+  function setFocusMode(enabled) {
+    document.body.classList.toggle("focus-mode", enabled);
+    document.getElementById("focusSwitch").setAttribute("aria-checked", String(enabled));
+    document.getElementById("focusTopButton").textContent = enabled ? t("exitFocus") : t("focusMode");
+  }
+  document.getElementById("focusSwitch").addEventListener("click", () => setFocusMode(document.getElementById("focusSwitch").getAttribute("aria-checked") !== "true"));
+  document.getElementById("focusTopButton").addEventListener("click", () => setFocusMode(!document.body.classList.contains("focus-mode")));
+  document.getElementById("languageToggle").addEventListener("click", () => {
+    language = language === "en" ? "ml" : "en";
+    saveProgress(); applyLanguage();
+  });
+
+  // Small, accessible toast message for feedback.
+  let toastTimeout;
+  function showToast(message) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toast.classList.remove("show"), 2600);
+  }
+
+  // Count elapsed study time in whole seconds and persist periodically.
+  let lastTickAt = Date.now();
+  const originalTick = tick;
+  tick = function() {
+    const now = Date.now();
+    if (running && mode === "study") {
+      const elapsed = Math.max(0, Math.floor((now - lastTickAt) / 1000));
+      if (elapsed > 0) {
+        progress.totalFocusSeconds += elapsed;
+        lastTickAt += elapsed * 1000;
+        saveProgress();
+      }
+    } else {
+      lastTickAt = now;
+    }
+    originalTick();
+  };
+
+  renderActivities();
+  applyLanguage();
+  reset();
+})();
+</script>
+</body>
+</html>
